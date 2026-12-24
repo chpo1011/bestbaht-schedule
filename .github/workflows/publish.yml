@@ -26,10 +26,14 @@ jobs:
           curl -fsS --max-time 30 --retry 2 -H "Authorization: Bearer $KEY" "$SERVICE/bundle" -o build.zip
           unzip -q build.zip
           curl -fsS --max-time 40 -H "Authorization: Bearer $KEY" "$SERVICE/tables" -o tables.json || rm -f tables.json
-      - name: Run tests and validate rate dataset
+      - name: Prepare browser for bank tables
+        timeout-minutes: 2
+        continue-on-error: true
         run: |
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
           npx playwright-core install --with-deps webkit >install.log 2>&1
+      - name: Run tests and validate rate dataset
+        run: |
           python3 -B -m unittest >tests.log 2>&1 || { echo "Tests failed"; exit 1; }
           python3 -B collect.py >collector.log 2>&1 || { echo "Rate validation failed"; exit 1; }
           grep -E '^(HTTP|BankError) [a-z]+ [a-zA-Z0-9]+$' collector.log || true
