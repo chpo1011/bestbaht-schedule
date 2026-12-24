@@ -8,11 +8,11 @@ on:
         default: false
 permissions: {}
 concurrency:
-  group: publish-rates
+  group: publish-dataset
   cancel-in-progress: false
 jobs:
   publish:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 5
     env:
       SERVICE: https://bestbaht-publisher.est-aht.workers.dev
