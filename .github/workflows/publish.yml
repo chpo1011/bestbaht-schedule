@@ -8,11 +8,11 @@ on:
         default: false
 permissions: {}
 concurrency:
-  group: publish-dataset
+  group: publish-linux
   cancel-in-progress: false
 jobs:
   publish:
-    runs-on: macos-26
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       SERVICE: https://bestbaht-publisher.est-aht.workers.dev
@@ -25,6 +25,7 @@ jobs:
           unzip -q build.zip
       - name: Run tests and validate rate dataset
         run: |
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
           python3 -B -m unittest >tests.log 2>&1 || { echo "Tests failed"; exit 1; }
           python3 -B collect.py >collector.log 2>&1 || { echo "Rate validation failed"; exit 1; }
       - name: Check or publish dataset
