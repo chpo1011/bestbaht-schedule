@@ -1,0 +1,36 @@
+name: Publish BestBaht rates
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish validated dataset
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: publish-rates
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: macos-15
+    timeout-minutes: 5
+    env:
+      SERVICE: https://bestbaht-publisher.est-aht.workers.dev
+    steps:
+      - name: Fetch private build
+        env:
+          KEY: ${{ secrets.PUBLISH_KEY }}
+        run: |
+          curl -fsS --max-time 30 --retry 2 -H "Authorization: Bearer $KEY" "$SERVICE/bundle" -o build.zip
+          unzip -q build.zip
+      - name: Run tests and validate rate dataset
+        run: |
+          python3 -B -m unittest >tests.log 2>&1 || { echo "Tests failed"; exit 1; }
+          python3 -B collect.py >collector.log 2>&1 || { echo "Rate validation failed"; exit 1; }
+      - name: Check or publish dataset
+        env:
+          KEY: ${{ secrets.PUBLISH_KEY }}
+          MODE: ${{ (github.event_name == 'schedule' || inputs.publish) && 'publish' || 'test' }}
+        run: |
+          curl --fail-with-body --max-time 30 -sS -H "Authorization: Bearer $KEY" \
+            -H 'Content-Type: application/json' --data-binary @rates.json "$SERVICE/$MODE"
