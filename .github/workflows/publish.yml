@@ -1,5 +1,7 @@
 name: Publish BestBaht rates
 on:
+  schedule:
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
     inputs:
       publish:
@@ -15,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      SERVICE: https://bestbaht-publisher.est-aht.workers.dev
+      SERVICE: ${{ vars.PUBLISH_URL }}
     steps:
       - name: Fetch private build
         env:
