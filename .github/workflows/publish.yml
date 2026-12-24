@@ -25,6 +25,7 @@ jobs:
         run: |
           curl -fsS --max-time 30 --retry 2 -H "Authorization: Bearer $KEY" "$SERVICE/bundle" -o build.zip
           unzip -q build.zip
+          curl -fsS --max-time 40 -H "Authorization: Bearer $KEY" "$SERVICE/tables" -o tables.json || rm -f tables.json
       - name: Run tests and validate rate dataset
         run: |
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
