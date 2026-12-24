@@ -26,8 +26,11 @@ jobs:
       - name: Run tests and validate rate dataset
         run: |
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+          npx playwright-core install --with-deps webkit >install.log 2>&1
           python3 -B -m unittest >tests.log 2>&1 || { echo "Tests failed"; exit 1; }
           python3 -B collect.py >collector.log 2>&1 || { echo "Rate validation failed"; exit 1; }
+          grep -E '^(HTTP|BankError) [a-z]+ [a-zA-Z0-9]+$' collector.log || true
+          grep -Eo 'curl: \([0-9]+\)( The requested URL returned error: [0-9]+)?' collector.log | sort | uniq -c || true
       - name: Check or publish dataset
         env:
           KEY: ${{ secrets.PUBLISH_KEY }}
